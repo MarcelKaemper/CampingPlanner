@@ -62,11 +62,9 @@ export async function archiveCategory(
   reassignToCategoryId: string
 ): Promise<void> {
   if (id === reassignToCategoryId) throw new Error("cannot reassign to self");
-  const { error: reassignErr } = await client
-    .from("items").update({ category_id: reassignToCategoryId })
-    .eq("category_id", id).is("archived_at", null);
-  if (reassignErr) throw reassignErr;
-  const { error: archiveErr } = await client
-    .from("categories").update({ archived_at: new Date().toISOString() }).eq("id", id);
-  if (archiveErr) throw archiveErr;
+  const { error } = await client.rpc("archive_category_with_reassign", {
+    src: id,
+    dest: reassignToCategoryId,
+  });
+  if (error) throw error;
 }
